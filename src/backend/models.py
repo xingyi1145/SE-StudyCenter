@@ -87,6 +87,7 @@ class StudyNote(Base):
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False)
     content = Column(Text, nullable=False)  # Markdown content
+    attachment_url = Column(String(500), nullable=True)  # URL for uploaded file
     summary = Column(String(500), nullable=True)
     note_type = Column(Enum(NoteType), nullable=False)
     

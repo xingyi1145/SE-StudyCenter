@@ -127,6 +127,41 @@ export const NoteDetailPage = () => {
         <div className="note-content-section" style={{flex: 3, background: 'white', padding: '2rem', borderRadius: '8px', border: '1px solid #e0e0e0', minHeight: '300px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)'}}>
             <div className="markdown-body" style={{lineHeight: '1.7', fontSize: '1rem', color: '#333'}}>
                 <ReactMarkdown>{note.content}</ReactMarkdown>
+                {note.attachment_url && (
+                    <div className="attachment-section" style={{marginTop: '2rem', padding: '1.5rem', background: '#f8f9fa', borderRadius: '8px', border: '1px solid #e9ecef'}}>
+                        <h3 style={{marginTop: 0, fontSize: '1.1rem', color: '#495057', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem'}}>
+                            📎 Attachment
+                        </h3>
+                        {/\.(jpg|jpeg|png|gif|webp)$/i.test(note.attachment_url) ? (
+                            <div style={{textAlign: 'center'}}>
+                                <img 
+                                    src={`http://localhost:8000${note.attachment_url}`} 
+                                    alt="Note attachment" 
+                                    style={{maxWidth: '100%', maxHeight: '600px', borderRadius: '4px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)'}} 
+                                />
+                                <div style={{marginTop: '0.5rem'}}>
+                                    <a href={`http://localhost:8000${note.attachment_url}`} target="_blank" rel="noopener noreferrer" style={{fontSize: '0.9rem', color: '#3498db'}}>View Full Size</a>
+                                </div>
+                            </div>
+                        ) : (
+                            <div style={{display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', background: 'white', borderRadius: '6px', border: '1px solid #dee2e6'}}>
+                                <div style={{fontSize: '2rem'}}>📄</div>
+                                <div>
+                                    <div style={{fontWeight: 500, marginBottom: '0.25rem'}}>Document Attachment</div>
+                                    <a 
+                                        href={`http://localhost:8000${note.attachment_url}`} 
+                                        target="_blank" 
+                                        rel="noopener noreferrer"
+                                        className="btn btn-sm btn-primary"
+                                        style={{display: 'inline-block', color: '#3498db', textDecoration: 'none', fontWeight: 500}}
+                                    >
+                                        Download / View File
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
         </div>
 

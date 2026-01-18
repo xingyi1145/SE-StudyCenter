@@ -3,7 +3,9 @@ FastAPI main application for Waterloo CS Assignment Hub
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
+import os
 
 from .database import init_db
 from .routes import auth, courses, topics, notes
@@ -37,6 +39,12 @@ app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(courses.router, prefix="/api/courses", tags=["Courses"])
 app.include_router(topics.router, prefix="/api/topics", tags=["Topics"])
 app.include_router(notes.router, prefix="/api/notes", tags=["Notes"])
+
+# Mount uploads directory to serve files
+# Ensure uploads directory exists
+os.makedirs("uploads", exist_ok=True)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
 
 
 @app.get("/")

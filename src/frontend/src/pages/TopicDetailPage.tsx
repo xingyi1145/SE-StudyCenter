@@ -185,6 +185,7 @@ const CreateNoteForm = ({
   const [content, setContent] = useState('');
   const [summary, setSummary] = useState('');
   const [noteType, setNoteType] = useState<NoteType>('Summary');
+  const [file, setFile] = useState<File | null>(null);
   const [selectedTab, setSelectedTab] = useState<"write" | "preview">("write");
   const [loading, setLoading] = useState(false);
 
@@ -199,10 +200,12 @@ const CreateNoteForm = ({
         content,
         summary,
         note_type: noteType,
+        file: file || undefined,
       });
       setTitle('');
       setContent('');
       setSummary('');
+      setFile(null);
       onSuccess();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to create note');
@@ -240,6 +243,16 @@ const CreateNoteForm = ({
           <option value="Code">Code</option>
           <option value="Other">Other</option>
         </select>
+      </div>
+      <div className="form-group" style={{marginBottom: '15px'}}>
+        <label htmlFor="file" style={{display: 'block', marginBottom: '5px', fontWeight: 500}}>Attachment (PDF or Image)</label>
+        <input
+          id="file"
+          type="file"
+          accept="image/*,.pdf"
+          onChange={(e) => setFile(e.target.files ? e.target.files[0] : null)}
+          style={{width: '100%', padding: '8px', borderRadius: '4px', border: '1px solid #ddd'}}
+        />
       </div>
       <div className="form-group" style={{marginBottom: '15px'}}>
         <label htmlFor="summary" style={{display: 'block', marginBottom: '5px', fontWeight: 500}}>Summary (Optional)</label>

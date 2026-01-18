@@ -28,13 +28,18 @@ class ApiClient {
     options: RequestInit = {}
   ): Promise<T> {
     try {
+      const headers = {
+        ...this.getAuthHeader(),
+        ...(options.headers as Record<string, string>),
+      };
+
+      if (!(options.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         ...options,
-        headers: {
-          'Content-Type': 'application/json',
-          ...this.getAuthHeader(),
-          ...options.headers,
-        },
+        headers,
       });
 
       if (!response.ok) {
@@ -139,9 +144,17 @@ class ApiClient {
   }
 
   async createNote(data: StudyNoteCreate): Promise<StudyNote> {
+    const formData = new FormData();
+    formData.append('title', data.title);
+    formData.append('content', data.content);
+    formData.append('note_type', data.note_type);
+    formData.append('topic_id', data.topic_id.toString());
+    if (data.summary) formData.append('summary', data.summary);
+    if (data.file) formData.append('file', data.file);
+
     return this.request<StudyNote>('/notes/', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: formData,
     });
   }
   
