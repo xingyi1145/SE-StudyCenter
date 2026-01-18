@@ -88,6 +88,7 @@ class NoteType(str, Enum):
 class StudyNoteBase(BaseModel):
     title: str = Field(..., max_length=200)
     content: str
+    attachment_url: Optional[str] = None
     summary: Optional[str] = Field(None, max_length=500)
     note_type: NoteType
 

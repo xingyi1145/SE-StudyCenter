@@ -62,6 +62,7 @@ export interface StudyNote {
   id: number;
   title: string;
   content: string; // Markdown
+  attachment_url?: string;
   summary?: string;
   note_type: NoteType;
   topic_id: number;
@@ -76,6 +77,7 @@ export interface StudyNoteCreate {
   content: string;
   summary?: string;
   note_type: NoteType;
+  file?: File;
 }
 
 export interface Comment {

@@ -1,9 +1,12 @@
 """
 Study Note management routes
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, File, UploadFile, Form
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
+import shutil
+import os
+import uuid
 
 from ..database import get_db
 from ..models import User, StudyNote, Topic, Comment
@@ -15,28 +18,47 @@ router = APIRouter()
 
 @router.post("/", response_model=StudyNoteResponse, status_code=status.HTTP_201_CREATED)
 async def create_note(
-    note_data: StudyNoteCreate,
+    title: str = Form(...),
+    content: str = Form(...),
+    note_type: str = Form(...),
+    topic_id: int = Form(...),
+    summary: Optional[str] = Form(None),
+    file: Optional[UploadFile] = File(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """
-    Create a new study note
+    Create a new study note with optional file attachment
     """
     # Verify topic exists
-    topic = db.query(Topic).filter(Topic.id == note_data.topic_id).first()
+    topic = db.query(Topic).filter(Topic.id == topic_id).first()
     if not topic:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Topic not found"
         )
     
+    attachment_url = None
+    if file:
+        # Generate unique filename
+        file_ext = os.path.splitext(file.filename)[1] if file.filename else ""
+        filename = f"{uuid.uuid4()}{file_ext}"
+        file_path = f"uploads/{filename}"
+        
+        # Save file
+        with open(file_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+            
+        attachment_url = f"/uploads/{filename}"
+    
     new_note = StudyNote(
-        topic_id=note_data.topic_id,
+        topic_id=topic_id,
         author_id=current_user.id,
-        title=note_data.title,
-        content=note_data.content,
-        summary=note_data.summary,
-        note_type=note_data.note_type
+        title=title,
+        content=content,
+        summary=summary,
+        note_type=note_type,
+        attachment_url=attachment_url
     )
     
     db.add(new_note)
